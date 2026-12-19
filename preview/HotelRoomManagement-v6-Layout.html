@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haven Hotel V6 • Customer Management Preview</title><style>:root {
+    --ink: #192d32;
+    --muted: #607175;
+    --bg: #f3f6f5;
+    --paper: #fff;
+    --line: #dde5e3;
+    --teal: #135b59;
+    --teal-dark: #103f40;
+    --gold: #d4ad69;
+    --green: #176945;
+    --red: #9a3e31;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--teal); text-decoration: none; }
+button, input, select { font: inherit; }
+.topbar { background: var(--teal-dark); color: white; border-bottom: 3px solid var(--gold); }
+.topbar-inner { max-width: 1200px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; color: white; font: 600 24px Georgia, serif; }
+.brand-mark { display: grid; place-items: center; width: 41px; height: 41px; background: var(--gold); color: var(--teal-dark); border-radius: 11px; font: bold 29px Georgia, serif; }
+.brand small { display: block; font: 10px/1.5 "Segoe UI", Arial, sans-serif; letter-spacing: 1.5px; color: #c4d5d3; }
+nav { display: flex; gap: 10px; align-items: center; }
+nav a { color: #e2ebea; padding: 10px 15px; border-radius: 8px; font-weight: 600; }
+nav a:hover, nav a.active { background: #275655; color: #fff; }
+.main { max-width: 1200px; margin: auto; padding: 46px 32px; min-height: calc(100vh - 155px); }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 26px; }
+.eyebrow { color: #526a68; font-size: 11px; letter-spacing: 2px; font-weight: 700; margin: 0 0 7px; }
+h1 { font: 600 38px/1.15 Georgia, serif; margin: 0 0 8px; letter-spacing: -.5px; }
+h2 { font-size: 20px; margin: 0 0 18px; }
+.sub { color: var(--muted); margin: 0; }
+.button { min-height: 42px; display: inline-flex; justify-content: center; align-items: center; font-weight: 650; border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.button.primary { background: var(--teal); color: white; border-color: var(--teal); }
+.button.primary:hover { background: var(--teal-dark); }
+.button.secondary { color: var(--teal); background: white; border-color: #cbd9d6; }
+.button.secondary:hover { background: #eef6f4; }
+.button.danger { color: var(--red); border-color: #eed4cf; background: white; }
+.button.danger:hover { background: #fdf0ee; }
+.button.compact { min-height: 34px; font-size: 13px; padding: 6px 13px; }
+:focus-visible { outline: 3px solid #c99b48; outline-offset: 3px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+.stat { padding: 22px 24px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 12px; box-shadow: 0 3px 9px #183f3e08; display: flex; flex-direction: column; }
+.stat.available { border-left-color: #3a9a70; }
+.stat.unavailable { border-left-color: #c99549; }
+.stat-label { color: var(--muted); font-weight: 650; }
+.stat strong { font-size: 35px; margin: 7px 0; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span:last-child { font-size: 13px; color: #667674; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 4px 14px #23434109; overflow: hidden; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 14px; }
+.panel-head h2 { margin: 0; }
+.count { color: var(--muted); font-size: 13px; font-weight: 600; }
+.filters { display: flex; align-items: end; gap: 14px; padding: 0 24px 24px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; flex: 1; }
+.field.search { flex: 1.5; }
+label { font-size: 13px; font-weight: 650; }
+input, select { border: 1px solid #cfdad7; color: var(--ink); background: #fff; border-radius: 8px; min-height: 44px; width: 100%; padding: 10px 12px; }
+input::placeholder { color: #84938f; }
+.field small { font-size: 12px; color: var(--muted); }
+.filter-actions, .actions { display: flex; align-items: center; gap: 8px; }
+.actions form { margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; min-width: 690px; }
+th { color: #5f7773; font-size: 12px; font-weight: 750; background: #f4f8f7; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 13px 20px; text-transform: uppercase; letter-spacing: .35px; }
+td { padding: 17px 20px; border-bottom: 1px solid #e7ecea; vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 24px; }
+th:last-child, td:last-child { padding-right: 24px; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f9fbfa; }
+.room-number { font-weight: 750; font-size: 15px; color: var(--teal-dark); }
+.price { font-weight: 650; font-variant-numeric: tabular-nums; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; border-radius: 99px; padding: 5px 10px; white-space: nowrap; }
+.status.yes { color: var(--green); background: #e3f5ea; }
+.status.no { color: #98631d; background: #fff1d7; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.empty { padding: 45px 20px !important; text-align: center; color: var(--muted); }
+.empty strong { font-size: 18px; color: var(--ink); }
+.empty p { margin: 7px 0 16px; }
+.notice { border-radius: 9px; padding: 13px 16px; margin-bottom: 20px; border: 1px solid; font-weight: 600; }
+.notice.success { background: #e8f5ed; border-color: #bbdec9; color: #176945; }
+.notice.error { background: #fff0ef; border-color: #f1c8c3; color: var(--red); }
+.back { display: inline-block; margin-bottom: 20px; font-weight: 600; }
+.form-panel { padding: 28px; max-width: 760px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 22px; border-top: 1px solid var(--line); }
+.error-panel { max-width: 760px; padding: 28px; }
+.error-panel ol { padding-left: 22px; margin-bottom: 24px; }
+.error-panel li { padding: 4px 0; }
+.error-panel code { overflow-wrap: anywhere; }
+.footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+    .filters { flex-wrap: wrap; }
+    .filters .field { flex: 1 1 22%; }
+    .filter-actions { flex: 1 1 100%; }
+    .stat { padding: 16px; }
+}
+@media (max-width: 600px) {
+    .topbar-inner { padding: 14px 18px; align-items: flex-start; flex-direction: column; gap: 13px; }
+    .main { padding: 28px 16px; }
+    h1 { font-size: 31px; }
+    .page-head { align-items: flex-start; flex-wrap: wrap; }
+    .stats { grid-template-columns: 1fr; gap: 10px; }
+    .stat strong { font-size: 29px; }
+    .filters .field { flex: 1 1 100%; }
+    .filters, .panel-head { padding-left: 16px; padding-right: 16px; }
+    .form-grid { grid-template-columns: 1fr; gap: 18px; }
+    .form-panel, .error-panel { padding: 20px; }
+}
+
+/* Role-specific sign-in and customer booking pages */
+nav {flex-wrap:wrap;justify-content:flex-end}
+.nav-role {font-size:12px;color:#c4d5d3;padding:8px 5px}
+.logout-form {margin:0}
+.nav-logout {border:1px solid #7c9b98;background:transparent;color:white;border-radius:8px;font:inherit;padding:8px 13px;cursor:pointer}
+.login-layout {display:grid;grid-template-columns:1.15fr .85fr;align-items:start;gap:48px;max-width:1060px;margin:28px auto}
+.login-intro {background:var(--teal-dark);color:#fff;border-radius:16px;padding:45px 38px;min-height:440px}
+.login-intro .eyebrow {color:#e5c487;margin-bottom:17px}
+.login-intro h1 {font-size:clamp(36px,4vw,52px);line-height:1.08;margin-bottom:18px}
+.login-lead {color:#d7e5e3;max-width:450px;font-size:17px;margin-bottom:33px}
+.login-feature {display:flex;gap:13px;margin-top:24px;align-items:flex-start}
+.feature-icon {border:1px solid #cfb57e;color:#f1d397;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;flex:0 0 auto}
+.login-feature p {margin:3px 0;color:#c4d7d4;font-size:14px}
+.login-panel {padding:32px;min-width:0}
+.login-panel h2 {font:600 29px Georgia,serif;margin-bottom:8px}
+.login-sub {margin-bottom:24px}
+.login-form {display:grid;gap:18px}
+.login-form button {margin-top:3px;width:100%}
+.login-bottom {font-size:14px;text-align:center;color:var(--muted);margin:22px 0 0}
+.login-bottom a {font-weight:650;text-decoration:underline}
+.room-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:20px}
+.room-card {padding:24px;position:relative}
+.room-card-top {display:flex;justify-content:flex-end;margin-bottom:14px}
+.room-card h2 {font:600 25px Georgia,serif;margin:0 0 4px}
+.card-rate {font-size:26px;font-weight:700;line-height:1.3;margin:26px 0;color:var(--teal-dark)}
+.card-rate small {font-size:13px;color:var(--muted);font-weight:400}
+.room-card .button {width:100%}
+@media(max-width:920px){.login-layout{gap:20px}.login-intro{padding:30px}.login-panel{padding:24px}.room-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.login-layout,.room-cards{grid-template-columns:1fr}.login-intro{min-height:0;padding:30px}.login-layout{margin:0}.login-panel{padding:22px}nav{justify-content:flex-start;gap:4px}nav a{padding:8px}}
+
+[hidden]{display:none!important}.demo-note{font-size:13px;background:#e7efed;border-bottom:1px solid #d5e2df;padding:9px 25px;color:#425e59;text-align:center}.demo-note button{background:transparent;color:var(--teal);border:0;cursor:pointer;font-weight:650;text-decoration:underline;margin-left:12px}.status-note{margin-top:8px}.form-error{margin-top:12px}
+
+.availability-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#e7f2ed;border:1px solid #d3e5dd;border-radius:10px;padding:13px 18px;margin-bottom:18px;color:var(--teal-dark)}
+.availability-total {display:flex;align-items:center;gap:7px}
+.availability-summary a {font-size:14px;font-weight:600;color:var(--teal-dark);text-decoration:underline}
+.room-card {display:flex;flex-direction:column}
+.room-card-top {align-items:flex-end;flex-direction:column;gap:6px}
+.room-count {font-size:13px;color:var(--teal-dark);font-weight:700}
+.room-numbers {overflow-wrap:anywhere}
+.quantity-booking {margin-top:auto;display:flex;flex-direction:column;gap:9px}
+.quantity-booking label {font-size:14px;font-weight:600}
+.booking-total {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;margin:3px 0;border-top:1px solid #e5ebe8;color:var(--teal-dark);font-size:14px}
+.booking-total strong {font-size:19px;overflow-wrap:anywhere;text-align:right}
+
+.availability-summary.availability-none {background:#fff4e4;border-color:#eedac2;color:#85541e}
+.no-rooms-notice {background:#fff4e4;border-color:#eedac2;color:#85541e;font-weight:400}
+.sold-out .room-count {color:#98631d}
+.sold-out .quantity-booking select:disabled {background:#f3f5f4;color:#697773;cursor:not-allowed;opacity:1}
+.sold-out .button:disabled,.sold-out .button:disabled:hover {background:#dce4e1;color:#566660;border-color:#dce4e1;cursor:not-allowed;opacity:1}
+
+.customer-policy { display:flex; gap:12px; align-items:flex-start; padding:14px 18px; border:1px solid #d8e7e0; background:#edf6f0; color:#315b48; border-radius:10px; margin-bottom:24px; }
+.customer-policy strong { display:block; color:#174935; }
+.customer-policy .policy-icon { flex:none; width:23px; height:23px; border:1px solid #8ab6a2; border-radius:50%; text-align:center; font-weight:700; }
+.customer-email { display:block; color:var(--muted); font-size:13px; margin-top:2px; overflow-wrap:anywhere; }
+.customer-table { min-width:830px; }
+.customer-table td { padding-top:16px; padding-bottom:16px; }
+.customer-table .number { font-weight:650; font-variant-numeric:tabular-nums; }
+.customer-table .muted { color:var(--muted); font-size:13px; }
+.status.waiting { color:#526763; background:#ebf0ee; }
+.expiry { display:block; font-size:13px; font-weight:650; margin-top:4px; }
+.demo-note { font-size:12px; }
+@media(max-width:600px){.customer-policy{padding:13px 14px}.customer-table{min-width:780px}}
+
+.customer-policy {padding:14px 18px;border:1px solid #d8e7e0;background:#edf6f0;color:#315b48;border-radius:10px;margin-bottom:24px}
+.customer-policy strong {color:#174935}
+.customer-policy p {margin:4px 0 0}
+.customer-table {min-width:850px}
+.customer-email {display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.customer-delete {gap:8px}
+.customer-delete:disabled {color:#768681;background:#edf1ef;border-color:#dfe6e3;cursor:not-allowed}
+.trash-icon {display:inline-block;position:relative;width:11px;height:12px;border:1.5px solid currentColor;border-top:0;border-radius:0 0 2px 2px;margin-top:4px}
+.trash-icon:before {content:"";position:absolute;left:-3px;top:-3px;width:14px;border-top:1.5px solid currentColor}
+.trash-icon:after {content:"";position:absolute;left:2px;top:-5px;width:4px;height:3px;border:1px solid currentColor;border-bottom:0;border-radius:1px 1px 0 0}
+</style></head><body><header class="topbar"><div class="topbar-inner"><a href="#" data-page="home" class="brand"><span class="brand-mark">H</span><span>Haven Hotel<small>ROOM MANAGEMENT</small></span></a><nav id="nav" aria-label="Main navigation"></nav></div></header><div class="demo-note"><strong>Interactive preview</strong> · Sample data is stored in this browser. Register with a test email and password for this preview; do not use real credentials.<button id="reset-demo">Reset demo</button></div><main id="main" class="main"></main><footer class="footer">Haven Hotel · Room Management System</footer><script>"use strict";
+const key="haven-customer-delete-v6-layout",demoUsers=[
+  {id:1,name:"Hotel Administrator",email:"admin@demo.test",role:"ADMIN",demoPassword:"AdminDemo@123"}
+];
+const types=["Single","Double","Deluxe","Suite"];
+const automaticCleanup=false; // Browser-only preview. The Java deployment has an opt-in setting.
+const isoDaysAgo=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString();};
+const dateLabel=(value)=>value?new Date(value).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
+const monthLater=(value)=>{const d=new Date(value), day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d;};
+const seed=()=>({rooms:[
+  {id:1,number:"101",type:"Single",price:1500,available:true},
+  {id:2,number:"102",type:"Double",price:2400,available:false},
+  {id:3,number:"201",type:"Deluxe",price:4200,available:true},
+  {id:4,number:"202",type:"Suite",price:6500,available:true},
+  {id:5,number:"301",type:"Single",price:1500,available:true}],bookings:[
+  {id:1,roomId:2,userId:2,number:"102",type:"Double",price:2400,status:"BOOKED",customerName:"Asha Rao",email:"asha@example.com",date:dateLabel(isoDaysAgo(3))},
+  {id:2,roomId:3,userId:3,number:"201",type:"Deluxe",price:4200,status:"COMPLETED",customerName:"Vikram Shah",email:"vikram@example.com",date:dateLabel(isoDaysAgo(10)),closedAt:isoDaysAgo(7)},
+  {id:3,roomId:5,userId:4,number:"301",type:"Single",price:1500,status:"CANCELLED",customerName:"Meera Iyer",email:"meera@example.com",date:dateLabel(isoDaysAgo(23)),closedAt:isoDaysAgo(21)}
+],users:[
+  {id:2,name:"Asha Rao",email:"asha@example.com",role:"CUSTOMER",registeredAt:isoDaysAgo(8)},
+  {id:3,name:"Vikram Shah",email:"vikram@example.com",role:"CUSTOMER",registeredAt:isoDaysAgo(14)},
+  {id:4,name:"Meera Iyer",email:"meera@example.com",role:"CUSTOMER",registeredAt:isoDaysAgo(25)},
+  {id:5,name:"Karan Das",email:"karan@example.com",role:"CUSTOMER",registeredAt:isoDaysAgo(2)}
+]});
+let data;try{data=JSON.parse(localStorage.getItem(key))||seed();if(!Array.isArray(data.rooms)||!Array.isArray(data.bookings)||!Array.isArray(data.users))data=seed();}catch{data=seed();}
+let currentUser=null, page="login", editId=null, flash="", filters={q:"",type:"",availability:""}, customerFilters={q:"",status:""};
+const $=id=>document.getElementById(id), main=$("main"), nav=$("nav"), currency=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const e=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rupee=x=>"₹ "+currency.format(x);
+const next=arr=>Math.max(0,...arr.map(x=>x.id))+1;
+const btn=(label,pg,cls="button primary")=>`<a href="#" data-page="${pg}" class="${cls}">${label}</a>`;
+function save(){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
+function toast(){let s=flash;flash="";return s?`<div class="notice success" role="status">${e(s)}</div>`:"";}
+function err(message){const box=$("form-error")||$("notice");if(box){box.hidden=false;box.textContent=message;}else alert(message);}
+function badge(status){return `<span class="status ${status?"yes":"no"}"><span class="dot"></span>${status?"Available":"Unavailable"}</span>`;}
+function activeBooking(id){return data.bookings.some(b=>b.roomId===id&&b.status==="BOOKED");}
+function go(target){
+  if(!currentUser&&!["login","register"].includes(target))target="login";
+  if(currentUser){if(currentUser.role==="ADMIN"&&!["admin-inventory","add","edit","admin-bookings","admin-customers"].includes(target))target="admin-inventory";
+    if(currentUser.role==="CUSTOMER"&&!["available","customer-bookings"].includes(target))target="available";}
+  page=target;render();window.scrollTo(0,0);
+}
+function renderNav(){
+  if(!currentUser)nav.innerHTML=btn("Login","login",page==="login"?"active":"");
+  else if(currentUser.role==="ADMIN")nav.innerHTML=btn("Room inventory","admin-inventory",page==="admin-inventory"?"active":"")+btn("Add room","add",page==="add"?"active":"")+btn("Bookings","admin-bookings",page==="admin-bookings"?"active":"")+btn("Customers","admin-customers",page==="admin-customers"?"active":"")+'<span class="nav-role">Admin</span><button data-action="logout" class="nav-logout">Logout</button>';
+  else nav.innerHTML=btn("Available rooms","available",page==="available"?"active":"")+btn("My bookings","customer-bookings",page==="customer-bookings"?"active":"")+'<span class="nav-role">Customer</span><button data-action="logout" class="nav-logout">Logout</button>';
+}
+function render(){
+  previewCleanup();
+  renderNav();
+  if(["login","register"].includes(page))return login();
+  if(page==="admin-inventory")return inventory();
+  if(page==="add"||page==="edit")return roomForm();
+  if(page==="available")return available();
+  if(page==="admin-customers")return customers();
+  return bookings();
+}
+// This browser-only layout illustrates the proposed rule; no live database is connected.
+function customerInfo(user){
+ const history=data.bookings.filter(b=>b.userId===user.id), active=history.filter(b=>b.status==="BOOKED").length;
+ const closed=history.filter(b=>b.status!=="BOOKED"&&b.closedAt).map(b=>b.closedAt).sort().at(-1);
+ const due=!active&&closed?monthLater(closed):null;
+ return {user,history,active,closed,due,status:active?"active":due?"scheduled":"waiting"};
+}
+function previewCleanup(){
+ if(!automaticCleanup)return false;
+ let changed=false;
+ for(const user of data.users){
+  if(user.deletedAt)continue;
+  const info=customerInfo(user);
+  if(info.due&&info.due.getTime()<=Date.now()){
+   user.deletedAt=new Date().toISOString();user.name="Deleted customer";user.email="";delete user.hash;
+   for(const b of info.history){b.customerName="Deleted customer";b.email="";}
+   if(currentUser?.id===user.id){currentUser=null;page="login";flash="Your preview account has expired. Create a new account to continue.";}
+   changed=true;
+  }
+ }
+ if(changed)save();
+ return changed;
+}
+function customers(){
+ const all=data.users.filter(u=>!u.deletedAt&&u.role==="CUSTOMER").map(customerInfo);
+ const rows=all.filter(x=>(!customerFilters.q||`${x.user.name} ${x.user.email}`.toLowerCase().includes(customerFilters.q.toLowerCase()))&&(!customerFilters.status||(customerFilters.status==="active"?x.active>0:x.active===0)));
+ const active=all.filter(x=>x.active>0).length;
+ const status=x=>x.active?'<span class="status yes"><span class="dot"></span>Active booking</span>':'<span class="status no"><span class="dot"></span>Eligible</span>';
+ const cleanup=x=>x.active?"Protected":x.due?dateLabel(x.due):"Not scheduled";
+ main.innerHTML=`<div class="page-head"><div><p class="eyebrow">ADMIN DASHBOARD</p><h1>Customer management</h1><p class="sub">View registered customers, reservations and account status.</p></div></div>${toast()}
+ <div class="stats"><article class="stat"><span class="stat-label">Total customers</span><strong>${all.length}</strong><span>Registered customer accounts</span></article><article class="stat available"><span class="stat-label">Active booking customers</span><strong>${active}</strong><span>Protected from deletion</span></article><article class="stat unavailable"><span class="stat-label">Eligible for deletion</span><strong>${all.length-active}</strong><span>No active reservations</span></article></div>
+ <div class="customer-policy"><span class="policy-icon" aria-hidden="true">i</span><div><strong>Customer account deletion</strong>Deleting removes the customer's name, email and login access while preserving booking history. Customers with active reservations cannot be deleted.${automaticCleanup?" Automatic cleanup runs daily, one calendar month after the latest completed or cancelled booking.":""}</div></div>
+ <section class="panel"><div class="panel-head"><h2>All customers</h2><span class="count">${rows.length} shown</span></div><form id="customer-filter-form" class="filters"><div class="field search"><label for="customer-q">Name or email</label><input id="customer-q" placeholder="Search customers" value="${e(customerFilters.q)}"></div><div class="field"><label for="customer-status">Booking status</label><select id="customer-status"><option value="">All statuses</option><option value="active" ${customerFilters.status==="active"?"selected":""}>Active booking</option><option value="eligible" ${customerFilters.status==="eligible"?"selected":""}>Eligible for deletion</option></select></div><div class="filter-actions"><button class="button primary">Search</button><button type="button" data-action="clear-customers" class="button secondary">Reset</button></div></form>
+ <div class="table-wrap"><table class="customer-table"><thead><tr><th>Customer ID</th><th>Customer</th><th>Total bookings</th><th>Active bookings</th><th>Status</th>${automaticCleanup?"<th>Automatic deletion</th>":""}<th>Action</th></tr></thead><tbody>${rows.map(x=>`<tr><td>#${x.user.id}</td><td><strong>${e(x.user.name)}</strong><span class="customer-email">${e(x.user.email)}</span></td><td class="number">${x.history.length}</td><td class="number">${x.active}</td><td>${status(x)}</td>${automaticCleanup?`<td>${cleanup(x)}</td>`:""}<td><button data-action="delete-customer" data-id="${x.user.id}" class="button danger compact customer-delete" ${x.active?'disabled title="Complete active bookings first"':'title="Delete customer"'}><span class="trash-icon" aria-hidden="true"></span>Delete</button></td></tr>`).join("")||`<tr><td colspan="${automaticCleanup?7:6}" class="empty"><strong>No customers found</strong></td></tr>`}</tbody></table></div></section>`;
+}
+function login(){
+ const reg=page==="register";
+ main.innerHTML=`<div class="login-layout"><section class="login-intro"><p class="eyebrow">HAVEN HOTEL</p><h1>Welcome to your<br>Haven Hotel.</h1><p class="login-lead">Sign in to browse and reserve a room, or manage the hotel's room inventory as an administrator.</p><div class="login-feature"><span class="feature-icon">✓</span><div><strong>Comfort starts here</strong><p>See room types, nightly prices and real-time availability.</p></div></div><div class="login-feature"><span class="feature-icon">✓</span><div><strong>Easy room reservations</strong><p>Reserve an available room and view your bookings.</p></div></div></section><section class="panel login-panel"><h2>${reg?"Create account":"Login"}</h2><p class="sub login-sub">${reg?"Register to reserve hotel rooms.":"Enter your email address and password."}</p>${toast()}<div id="form-error" class="notice error" role="alert" hidden></div><form id="auth-form" class="login-form">${reg?'<div class="field"><label for="name">Full name</label><input id="name" required maxlength="100" placeholder="Your name"></div>':""}<div class="field"><label for="email">Email address</label><input id="email" type="email" required maxlength="120" placeholder="you@example.com"></div><div class="field"><label for="password">Password</label><input type="password" id="password" required maxlength="128" ${reg?'minlength="8"':""} placeholder="Enter password"></div>${reg?'<div class="field"><label for="confirm">Confirm password</label><input type="password" id="confirm" required minlength="8" maxlength="128" placeholder="Confirm password"></div>':""}<button class="button primary">${reg?"Create account":"Sign in"}</button></form><p class="login-bottom">${reg?'Already registered? '+btn("Sign in","login",""):'New customer? '+btn("Create an account","register","")}</p></section></div>`;
+}
+function inventory(){
+ const availableCount=data.rooms.filter(r=>r.available).length;
+ const rooms=data.rooms.filter(r=>(!filters.q||r.number.toLowerCase().includes(filters.q.toLowerCase()))&&(!filters.type||filters.type===r.type)&&(!filters.availability||filters.availability===String(r.available))).sort((a,b)=>a.number.localeCompare(b.number));
+ main.innerHTML=`<div class="page-head"><div><p class="eyebrow">ADMIN DASHBOARD</p><h1>Room inventory</h1><p class="sub">Manage room details, nightly rates and availability. Complete bookings before releasing booked rooms.</p></div>${btn("+ Add room","add")}</div>${toast()}<div id="notice" class="notice error" role="alert" hidden></div><div class="stats"><article class="stat"><span class="stat-label">Total rooms</span><strong>${data.rooms.length}</strong><span>All room records</span></article><article class="stat available"><span class="stat-label">Available rooms</span><strong>${availableCount}</strong><span>Ready to accommodate guests</span></article><article class="stat unavailable"><span class="stat-label">Unavailable rooms</span><strong>${data.rooms.length-availableCount}</strong><span>Not currently available</span></article></div><section class="panel"><div class="panel-head"><h2>All rooms</h2><span class="count">${rooms.length} shown</span></div><form id="filter-form" class="filters"><div class="field search"><label for="q">Room number</label><input id="q" value="${e(filters.q)}" placeholder="Search room number"></div><div class="field"><label for="type-filter">Room type</label><select id="type-filter"><option value="">All types</option>${types.map(t=>`<option ${t===filters.type?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label for="availability-filter">Availability</label><select id="availability-filter"><option value="">All statuses</option><option value="true" ${filters.availability==="true"?"selected":""}>Available</option><option value="false" ${filters.availability==="false"?"selected":""}>Unavailable</option></select></div><div class="filter-actions"><button class="button primary">Search</button><button type="button" data-action="clear-filter" class="button secondary">Reset</button></div></form><div class="table-wrap"><table><thead><tr><th>Room number</th><th>Room type</th><th>Price / night</th><th>Availability</th><th>Actions</th></tr></thead><tbody>${rooms.map(r=>`<tr><td class="room-number">${e(r.number)}</td><td>${e(r.type)}</td><td class="price">${rupee(r.price)}</td><td>${badge(r.available)}</td><td><div class="actions"><button class="button compact secondary" data-action="edit" data-id="${r.id}">Edit</button><button class="button compact danger" data-action="delete" data-id="${r.id}">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No rooms found</td></tr>'}</tbody></table></div></section>`;
+}
+function roomForm(){
+ let room=page==="edit"?data.rooms.find(r=>r.id===editId):null;
+ if(page==="edit"&&!room)return go("admin-inventory");
+ main.innerHTML=`${btn("Back to room inventory","admin-inventory","back")}<div class="page-head"><div><h1>${room?"Edit room":"Add room"}</h1><p class="sub">${room?"Update room details and availability.":"Enter details for a new hotel room."}</p></div></div><section class="panel form-panel"><h2>Room details</h2><div id="form-error" class="notice error" hidden role="alert"></div><form id="room-form"><div class="form-grid"><div class="field"><label for="number">Room number</label><input id="number" required maxlength="15" pattern="[A-Za-z0-9][A-Za-z0-9\\-]{0,14}" placeholder="e.g. 301" value="${e(room?.number)}"><small>Letters, numbers and hyphens. Must be unique.</small></div><div class="field"><label for="type">Room type</label><select id="type">${types.map(t=>`<option ${room?.type===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label for="price">Price per night (₹)</label><input id="price" type="number" required min=".01" max="99999999.99" step=".01" value="${room?.price??""}" placeholder="e.g. 2500.00"></div><div class="field"><label for="availability">Availability</label><select id="availability"><option value="true">Available</option><option value="false" ${room&&!room.available?"selected":""}>Unavailable</option></select></div></div><div class="form-actions">${btn("Cancel","admin-inventory","button secondary")}<button class="button primary">${room?"Save changes":"Add room"}</button></div></form></section>`;
+}
+function available(){
+ const rooms=data.rooms.filter(r=>r.available&&!activeBooking(r.id)), groups=new Map();
+ for(const room of data.rooms){
+  const key=room.type+"|"+room.price;
+  if(!groups.has(key))groups.set(key,{type:room.type,price:room.price,rooms:[]});
+  if(room.available&&!activeBooking(room.id))groups.get(key).rooms.push(room);
+ }
+ main.innerHTML=`<div class="page-head"><div><p class="eyebrow">CUSTOMER DASHBOARD</p><h1>Available rooms</h1><p class="sub">Welcome, ${e(currentUser.name)}. Choose the rooms you need for your stay.</p></div>${btn("My bookings","customer-bookings","button secondary")}</div>${toast()}<div class="availability-summary ${rooms.length?"":"availability-none"}"><span class="availability-total"><span class="dot"></span><strong>${rooms.length}</strong> rooms available in total</span>${btn("Refresh availability","available","")}</div>${rooms.length?"":'<div class="notice no-rooms-notice" role="status"><strong>No rooms available right now.</strong> Check again later or review your bookings.</div>'}<div class="room-cards">${[...groups.values()].map((g,i)=>`<article class="panel room-card ${g.rooms.length?"":"sold-out"}"><div class="room-card-top">${badge(g.rooms.length>0)}<span class="room-count">${g.rooms.length} ${g.rooms.length===1?"room":"rooms"} available</span></div><h2>${e(g.type)} room</h2><p class="sub room-numbers">${g.rooms.length?(g.rooms.length===1?"Room ":"Rooms ")+g.rooms.map(r=>e(r.number)).join(", "):"No rooms available"}</p><p class="card-rate">${rupee(g.price)} <small>/ room / night</small></p>${g.rooms.length?`<div class="quantity-booking" data-rate="${g.price}"><label for="quantity-${i}">Number of rooms</label><select id="quantity-${i}" class="room-quantity">${g.rooms.map((r,j)=>`<option value="${j+1}">${j+1} ${j===0?"room":"rooms"}</option>`).join("")}</select><div class="booking-total"><span>Total per night</span><strong class="total-price" aria-live="polite">${rupee(g.price)}</strong></div><button data-action="book" data-type="${e(g.type)}" data-price="${g.price}" class="button primary">Book 1 room</button></div>`:`<div class="quantity-booking unavailable-booking"><label for="quantity-${i}">Number of rooms</label><select id="quantity-${i}" disabled><option>0 rooms</option></select><div class="booking-total"><span>Total per night</span><strong>—</strong></div><button class="button primary" disabled>No rooms available</button></div>`}</article>`).join("")}</div>${groups.size?"":'<div class="panel empty"><strong>No rooms have been added yet</strong><p>Please check again later.</p></div>'}`;
+ main.querySelectorAll(".room-quantity").forEach(select=>select.addEventListener("change",()=>{
+  const box=select.closest(".quantity-booking"),quantity=Number(select.value);
+  box.querySelector(".total-price").textContent=rupee(Number(box.dataset.rate)*quantity);
+  box.querySelector("button").textContent="Book "+quantity+(quantity===1?" room":" rooms");
+ }));
+}
+function bookings(){
+ const admin=currentUser.role==="ADMIN", items=data.bookings.filter(b=>admin||b.userId===currentUser.id).slice().reverse();
+ main.innerHTML=`<div class="page-head"><div><h1>${admin?"All bookings":"My bookings"}</h1><p class="sub">${admin?"Review reservations and complete bookings to release rooms.":"Review or cancel your reservations."}</p></div>${btn(admin?"Room inventory":"Available rooms",admin?"admin-inventory":"available","button secondary")}</div>${toast()}<section class="panel"><div class="panel-head"><h2>Reservations</h2><span class="count">${items.length} total</span></div><div class="table-wrap"><table><thead><tr><th>Booking ID</th><th>Room</th>${admin?"<th>Customer</th>":""}<th>Rate / night</th><th>Status</th><th>Booked on</th><th>Actions</th></tr></thead><tbody>${items.map(b=>`<tr><td>#${b.id}</td><td><strong>${e(b.number)}</strong><br>${e(b.type)}</td>${admin?`<td>${e(b.customerName)}<br><small>${e(b.email)}</small></td>`:""}<td class="price">${rupee(b.price)}</td><td><span class="status ${b.status==="BOOKED"?"yes":"no"}">${e(b.status)}</span></td><td>${e(b.date)}</td><td>${b.status==="BOOKED"?`<button data-action="finish" data-id="${b.id}" class="button compact ${admin?"secondary":"danger"}">${admin?"Complete":"Cancel booking"}</button>`:""}</td></tr>`).join("")||`<tr><td colspan="${admin?7:6}" class="empty"><strong>No bookings yet</strong><p>${admin?"Customer reservations will appear here.":"Reserve an available room to get started."}</p></td></tr>`}</tbody></table></div></section>`;
+}
+async function hash(password){
+ // Preview only. Real Java project uses per-user salted PBKDF2.
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(password));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+document.addEventListener("submit",async event=>{
+ const id=event.target.id;if(!["auth-form","room-form","filter-form","customer-filter-form"].includes(id))return;event.preventDefault();
+ if(id==="auth-form"){
+  let email=$("email").value.trim().toLowerCase(),password=$("password").value;
+  if(page==="register"){
+   const name=$("name").value.trim();
+   if(!name||password.length<8||password!==$("confirm").value)return err("Enter your name and matching passwords of at least 8 characters.");
+   if([...demoUsers,...data.users].some(u=>!u.deletedAt&&u.email===email))return err("This email is already registered.");
+   try{data.users.push({id:Math.max(1,...data.users.map(u=>u.id))+1,name,email,role:"CUSTOMER",registeredAt:new Date().toISOString(),hash:await hash(password)});save();flash="Account created. Sign in with your email and password.";go("login");}catch{return err("Registration preview requires Web Crypto. Open the HTML file in an up-to-date Chrome browser.");}
+  }else{
+   const user=[...demoUsers,...data.users].find(u=>!u.deletedAt&&u.email===email);
+   try{if(!user||(user.demoPassword?user.demoPassword!==password:user.hash!==await hash(password)))return err("Invalid email or password.");}catch{return err("Unable to sign in with this account.");}
+   currentUser=user;go(user.role==="ADMIN"?"admin-inventory":"available");
+  }
+ }else if(id==="customer-filter-form"){customerFilters={q:$("customer-q").value.trim(),status:$("customer-status").value};render();}
+ else if(id==="filter-form"){filters={q:$("q").value.trim(),type:$("type-filter").value,availability:$("availability-filter").value};render();}
+ else{
+  const number=$("number").value.trim().toUpperCase(),type=$("type").value,price=Number($("price").value),available=$("availability").value==="true",editing=page==="edit";
+  if(!/^[A-Z0-9][A-Z0-9-]{0,14}$/.test(number)||!types.includes(type)||price<=0||price>99999999.99||!/^\d{1,8}(\.\d{1,2})?$/.test($("price").value))return err("Enter a valid room number and price.");
+  if(data.rooms.some(r=>r.number===number&&(!editing||r.id!==editId)))return err("That room number already exists.");
+  if(editing&&available&&activeBooking(editId))return err("A booked room cannot be marked available. Complete the booking first.");
+  const newRoom={id:editing?editId:next(data.rooms),number,type,price,available};
+  data.rooms=editing?data.rooms.map(r=>r.id===editId?newRoom:r):[...data.rooms,newRoom];save();flash=editing?"Room updated successfully.":"Room added successfully.";filters={q:"",type:"",availability:""};go("admin-inventory");
+ }
+});
+document.addEventListener("click",event=>{
+ const el=event.target.closest("[data-page],[data-action],#reset-demo");if(!el)return;event.preventDefault();
+ if(el.id==="reset-demo"){if(confirm("Reset the sample room inventory, demo accounts and bookings?")){data=seed();save();currentUser=null;filters={q:"",type:"",availability:""};customerFilters={q:"",status:""};go("login");}return;}
+ if(el.dataset.page){go(el.dataset.page==="home"?(currentUser?currentUser.role==="ADMIN"?"admin-inventory":"available":"login"):el.dataset.page);return;}
+ const action=el.dataset.action,id=Number(el.dataset.id);
+ if(action==="logout"){currentUser=null;go("login");return;}
+ if(!currentUser)return;
+ if(currentUser.role==="ADMIN"){
+  if(action==="delete-customer"){
+   const user=data.users.find(u=>u.id===id&&!u.deletedAt);
+   if(!user||customerInfo(user).active)return;
+   if(confirm("Delete this customer account? Login access and personal details will be removed. Booking history will be retained.")){
+    user.deletedAt=new Date().toISOString();user.name="Deleted customer";user.email="";delete user.hash;
+    for(const b of data.bookings.filter(b=>b.userId===id)){b.customerName="Deleted customer";b.email="";}
+    save();flash="Customer account deleted. Booking history retained.";render();
+   }
+  }
+  if(action==="clear-customers"){customerFilters={q:"",status:""};render();}
+  if(action==="clear-filter"){filters={q:"",type:"",availability:""};render();}
+  if(action==="edit"){editId=id;go("edit");}
+  if(action==="delete"){if(activeBooking(id))return err("A booked room cannot be deleted. Complete the booking first.");if(confirm("Delete this room?")){data.rooms=data.rooms.filter(r=>r.id!==id);save();flash="Room deleted successfully.";render();}}
+ }
+ if(currentUser.role==="CUSTOMER"&&action==="book"){
+  const quantity=Number(el.closest(".quantity-booking").querySelector("select").value), price=Number(el.dataset.price);
+  const rooms=data.rooms.filter(r=>r.available&&!activeBooking(r.id)&&r.type===el.dataset.type&&r.price===price).sort((a,b)=>a.id-b.id);
+  if(!Number.isInteger(quantity)||quantity<1||quantity>rooms.length){alert("Not enough rooms available. Please choose again.");render();return;}
+  if(confirm("Reserve "+quantity+(quantity===1?" room":" rooms")+" at "+rupee(price*quantity)+" per night?")){
+   for(const room of rooms.slice(0,quantity)){
+    data.bookings.push({id:next(data.bookings),roomId:room.id,userId:currentUser.id,number:room.number,type:room.type,price:room.price,status:"BOOKED",customerName:currentUser.name,email:currentUser.email,date:new Date().toLocaleDateString("en-IN")});room.available=false;
+   }
+   save();flash=quantity===1?"Room booked successfully.":quantity+" rooms booked successfully.";go("customer-bookings");
+  }
+ }
+ if(action==="finish"){
+  const item=data.bookings.find(b=>b.id===id&&b.status==="BOOKED"),admin=currentUser.role==="ADMIN";
+  if(!item||(!admin&&item.userId!==currentUser.id))return;
+  if(confirm(admin?"Complete this booking and release the room?":"Cancel this booking?")){
+   item.status=admin?"COMPLETED":"CANCELLED";item.closedAt=new Date().toISOString();const room=data.rooms.find(r=>r.id===item.roomId);if(room)room.available=true;save();flash=admin?"Booking completed. Room is available again.":"Booking cancelled. Room is available again.";render();
+  }
+ }
+});
+setInterval(()=>{if(previewCleanup()||(currentUser?.role==="ADMIN"&&page==="admin-customers"))render();},60000);
+render();
+</script></body></html>

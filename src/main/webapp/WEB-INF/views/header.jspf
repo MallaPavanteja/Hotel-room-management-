@@ -1,0 +1,41 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="base" value="${pageContext.request.contextPath}" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> | Haven Hotel</title>
+    <link rel="stylesheet" href="${base}/css/style.css?v=6-customers">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="${base}/" class="brand"><span class="brand-mark">H</span><span>Haven Hotel<small>ROOM MANAGEMENT</small></span></a>
+        <nav aria-label="Main navigation">
+            <c:choose>
+                <c:when test="${sessionScope.role eq 'ADMIN'}">
+                    <a href="${base}/rooms" class="${pageTitle eq 'Room inventory' ? 'active' : ''}">Room inventory</a>
+                    <a href="${base}/rooms/add" class="${pageTitle eq 'Add room' ? 'active' : ''}">Add room</a>
+                    <a href="${base}/admin/bookings" class="${pageTitle eq 'All bookings' ? 'active' : ''}">Bookings</a>
+                    <a href="${base}/admin/customers" class="${pageTitle eq 'Customer management' ? 'active' : ''}">Customers</a>
+                    <span class="nav-role">Admin</span>
+                    <form method="post" action="${base}/logout" class="logout-form"><input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>"><button class="nav-logout">Logout</button></form>
+                </c:when>
+                <c:when test="${sessionScope.role eq 'CUSTOMER'}">
+                    <a href="${base}/customer/rooms" class="${pageTitle eq 'Available rooms' ? 'active' : ''}">Available rooms</a>
+                    <a href="${base}/customer/bookings" class="${pageTitle eq 'My bookings' ? 'active' : ''}">My bookings</a>
+                    <span class="nav-role">Customer</span>
+                    <form method="post" action="${base}/logout" class="logout-form"><input type="hidden" name="csrfToken" value="<c:out value='${sessionScope.csrfToken}'/>"><button class="nav-logout">Logout</button></form>
+                </c:when>
+                <c:otherwise>
+                    <a href="${base}/login" class="${pageTitle eq 'Login' ? 'active' : ''}">Login</a>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+    </div>
+</header>
+<main class="main">
